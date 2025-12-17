@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Contact Us — My E-Shop</title>
+
+  <link rel="shortcut icon" href="assets/images/fa8c0181-3445-4850-b61c-3ce9a38477ae.png" type="image/x-icon">
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <style>
+    body { background-color: #f8f9fa; }
+    .contact-modal {
+      background: rgba(0,0,0,0.75);
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+    .contact-card {
+      background: #fff;
+      border-radius: 1rem;
+      padding: 2rem;
+      max-width: 500px;
+      width: 90%;
+      position: relative;
+      animation: zoomIn 0.4s ease-in-out;
+    }
+    .contact-card .close-btn {
+      position: absolute;
+      top: 15px; right: 15px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #333;
+    }
+    @keyframes zoomIn {
+      0% {transform: scale(0.8); opacity: 0;}
+      100% {transform: scale(1); opacity: 1;}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">🛍 My E-Shop</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="shop.html">Shop</a></li>
+          <li class="nav-item"><a class="nav-link" href="blog.html">Blog</a></li>
+          <li class="nav-item"><a class="nav-link active" href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- CONTACT MODAL -->
+  <div class="contact-modal">
+    <div class="contact-card shadow">
+      <i class="bi bi-x-circle close-btn" id="closeContact"></i>
+      <h3 class="text-center mb-3">📩 Contact Us</h3>
+      <form id="contactForm">
+        <div class="mb-3">
+          <input type="text" id="name" name="from_name" class="form-control" placeholder="Your Name" required>
+        </div>
+        <div class="mb-3">
+          <input type="email" id="email" name="reply_to" class="form-control" placeholder="Your Email" required>
+        </div>
+        <div class="mb-3">
+          <input type="tel" id="phone" name="phone" class="form-control" placeholder="Your Phone">
+        </div>
+        <div class="mb-3">
+          <textarea id="message" name="message" class="form-control" placeholder="Write your message..." rows="4" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="bi bi-send"></i> Send Message
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- EmailJS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+  <script>
+    (function(){
+      emailjs.init("krk1WVGBOCySHJkpM"); // Replace with your EmailJS Public Key
+    })();
+
+    const contactForm = document.getElementById("contactForm");
+    const closeBtn = document.getElementById("closeContact");
+
+    closeBtn.addEventListener("click", () => {
+  document.querySelector(".contact-modal").style.display = "none";
+});
+
+
+    contactForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      if (!loggedInUser || !loggedInUser.email) {
+  alert("You must be logged in to contact us.");
+  window.location.href = "login.html";
+  return;
+}
+
+
+      emailjs.sendForm("service_nwlyacc", "template_dv9be5r", contactForm)
+        .then(() => {
+  // Replace alert with a nice toast
+  const toast = document.createElement("div");
+  toast.className = "toast align-items-center text-bg-success border-0 show position-fixed bottom-0 end-0 m-3";
+  toast.innerHTML = `<div class="d-flex">
+    <div class="toast-body">✅ Your message has been sent successfully!</div>
+    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+  </div>`;
+  document.body.appendChild(toast);
+});
+
+    });
+  </script>
+</body>
+</html>

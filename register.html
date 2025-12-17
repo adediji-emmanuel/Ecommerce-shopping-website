@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Register — My E-Shop</title>
+
+  <link rel="shortcut icon" href="assets/images/fa8c0181-3445-4850-b61c-3ce9a38477ae.png" type="image/x-icon">
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="bg-light d-flex align-items-center" style="min-height: 100vh;">
+
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-6 col-lg-5">
+        <div class="card shadow-lg border-0 rounded-4">
+          <div class="card-body p-4">
+            <h3 class="text-center mb-4 fw-bold">Create Account</h3>
+            <form id="registerForm" novalidate>
+              <!-- Name -->
+              <div class="mb-3">
+                <label for="regName" class="form-label">Full Name</label>
+                <input type="text" id="regName" class="form-control" placeholder="John Doe" required>
+                <div class="invalid-feedback">Please enter your full name.</div>
+              </div>
+
+              <!-- Email -->
+              <div class="mb-3">
+                <label for="regEmail" class="form-label">Email</label>
+                <input type="email" id="regEmail" class="form-control" placeholder="Enter your email" required>
+                <div class="invalid-feedback">Please enter a valid email.</div>
+              </div>
+
+              <!-- Password -->
+              <div class="mb-3">
+                <label for="regPassword" class="form-label">Password</label>
+                <div class="input-group">
+                  <input type="password" id="regPassword" class="form-control" placeholder="Create a strong password" required>
+                  <button type="button" class="btn btn-outline-secondary" id="toggleRegPassword">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </div>
+                <div class="form-text">Password must be at least 8 characters, contain uppercase, lowercase, number & symbol.</div>
+                <div class="invalid-feedback">Please enter a valid password.</div>
+              </div>
+
+              <!-- Confirm Password -->
+              <div class="mb-3">
+                <label for="regConfirmPassword" class="form-label">Confirm Password</label>
+                <input type="password" id="regConfirmPassword" class="form-control" placeholder="Confirm your password" required>
+                <div class="invalid-feedback">Passwords do not match.</div>
+              </div>
+
+              <!-- Register Button -->
+              <button type="submit" class="btn btn-success w-100">Register</button>
+
+              <!-- Already have account -->
+              <div class="text-center mt-3">
+                <p class="mb-0">Already have an account?
+                  <a href="login.html" class="fw-bold text-decoration-none">Login</a>
+                </p>
+              </div>
+            </form>
+            <!-- OTP Verification Modal -->
+<div class="modal fade" id="otpModal" tabindex="-1" aria-labelledby="otpModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content p-3">
+      <h5 class="modal-title text-center mb-3" id="otpModalLabel">Verify Your Email</h5>
+      <p class="text-center">Enter the 6-digit code sent to your email.</p>
+      <input type="text" id="otpInput" class="form-control text-center mb-3" maxlength="6" placeholder="Enter OTP">
+      <button class="btn btn-primary w-100" id="verifyOtpBtn">Verify</button>
+      <p class="text-danger text-center mt-2" id="otpError" style="display:none;">Invalid OTP. Try again.</p>
+    </div>
+  </div>
+</div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+ <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+<script>
+  // ✅ Initialize EmailJS ONCE
+  (function(){
+      emailjs.init("AwMoidq5qHfMAaOlG"); // Replace with your actual EmailJS Public Key
+  })();
+
+  // Toggle password visibility
+  document.getElementById("toggleRegPassword").addEventListener("click", function () {
+    const passwordInput = document.getElementById("regPassword");
+    const icon = this.querySelector("i");
+    if (passwordInput.type === "password") {
+      passwordInput.type = "text";
+      icon.classList.replace("bi-eye", "bi-eye-slash");
+    } else {
+      passwordInput.type = "password";
+      icon.classList.replace("bi-eye-slash", "bi-eye");
+    }
+  });
+
+  // Registration Form Submission with OTP
+  document.getElementById("registerForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    let nameInput = document.getElementById("regName");
+    let emailInput = document.getElementById("regEmail");
+    let passwordInput = document.getElementById("regPassword");
+    let confirmPasswordInput = document.getElementById("regConfirmPassword");
+
+    // Validation
+    let nameValid = nameInput.value.trim().length > 2;
+    let emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value);
+    let passwordValid = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/.test(passwordInput.value);
+    let confirmPasswordValid = confirmPasswordInput.value === passwordInput.value;
+
+    [nameInput, emailInput, passwordInput, confirmPasswordInput].forEach(input => {
+      input.classList.remove("is-valid", "is-invalid");
+    });
+
+    if (nameValid) nameInput.classList.add("is-valid"); else nameInput.classList.add("is-invalid");
+    if (emailValid) emailInput.classList.add("is-valid"); else emailInput.classList.add("is-invalid");
+    if (passwordValid) passwordInput.classList.add("is-valid"); else passwordInput.classList.add("is-invalid");
+    if (confirmPasswordValid && passwordValid) confirmPasswordInput.classList.add("is-valid");
+    else confirmPasswordInput.classList.add("is-invalid");
+
+    if (!(nameValid && emailValid && passwordValid && confirmPasswordValid)) return;
+
+    // Check if user exists
+    const users = JSON.parse(localStorage.getItem("users")) || [];
+    if (users.find(user => user.email === emailInput.value)) {
+      alert("⚠️ Email already registered!");
+      return;
+    }
+
+    // Generate OTP
+    let otp = Math.floor(100000 + Math.random() * 900000);
+    sessionStorage.setItem("pendingUser", JSON.stringify({
+      name: nameInput.value,
+      email: emailInput.value,
+      password: passwordInput.value,
+      otp
+    }));
+
+    // Send OTP
+    emailjs.send("service_83xflrd", "template_8aj90xh", {
+      otp: otp,
+      to_email: emailInput.value,
+      to_name: nameInput.value
+    }).then(() => {
+      let otpModal = new bootstrap.Modal(document.getElementById('otpModal'));
+      otpModal.show();
+    }).catch(err => {
+      alert("Failed to send OTP. Please try again.");
+      console.error(err);
+    });
+  });
+
+  // OTP Verification
+  document.getElementById("verifyOtpBtn").addEventListener("click", function(){
+    let enteredOtp = document.getElementById("otpInput").value;
+    let userData = JSON.parse(sessionStorage.getItem("pendingUser"));
+
+    if(enteredOtp == userData.otp){
+      let users = JSON.parse(localStorage.getItem("users")) || [];
+      users.push({ name: userData.name, email: userData.email, password: userData.password, role: "user" });
+      localStorage.setItem("users", JSON.stringify(users));
+
+      // Send confirmation email
+      emailjs.send("service_83xflrd", "template_4xxaokf", {
+        to_email: userData.email,
+        to_name: userData.name,
+        message: `Hi ${userData.name}, your account has been successfully created! 🎉`
+      });
+
+      sessionStorage.removeItem("pendingUser");
+      alert("✅ Registration successful! Please log in.");
+      window.location.href = "login.html";
+    } else {
+      document.getElementById("otpError").style.display = "block";
+    }
+  });
+</script>

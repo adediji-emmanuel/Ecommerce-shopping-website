@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Product Details — My E-Shop</title>
+
+  
+  <link rel="shortcut icon" href="assets/images/fa8c0181-3445-4850-b61c-3ce9a38477ae.png" type="image/x-icon">
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Site styles -->
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">🛍 My E-Shop</a>
+    </div>
+  </nav>
+
+  <main class="container my-5">
+    <div class="row">
+      <div class="col-md-6">
+        <img id="productImage" class="img-fluid rounded shadow" alt="Product Image">
+      </div>
+      <div class="col-md-6">
+        <h2 id="productName"></h2>
+        <p id="productDescription" class="text-muted"></p>
+        <h4 class="text-primary" id="productPrice"></h4>
+
+        <div class="mb-3">
+          <label class="form-label">Quantity</label>
+          <input type="number" id="productQty" class="form-control" value="1" min="1">
+        </div>
+
+        <button class="btn btn-success w-100 mb-2" id="addToCartBtn">Add to Cart</button>
+        <button class="btn btn-outline-secondary w-100" onclick="window.location.href='shop.html'">Back to Shop</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/js/product.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

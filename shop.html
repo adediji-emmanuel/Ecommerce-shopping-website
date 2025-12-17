@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Shop — My E-Shop</title>
+
+  <link rel="shortcut icon" href="assets/images/fa8c0181-3445-4850-b61c-3ce9a38477ae.png" type="image/x-icon">
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Site styles -->
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <style>
+
+     /* assistant bubble (floating) */
+    #assistant-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 2000;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+      background: linear-gradient(135deg,#0d6efd,#6610f2);
+      color: white;
+      border: none;
+    }
+
+    /* assistant window small styles (main styles in style.css if you already have them) */
+    .assistant-window {
+      position: fixed;
+      right: 18px;
+      bottom: 92px;
+      width: 320px;
+      max-width: calc(100% - 48px);
+      height: 420px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 2000;
+    }
+    .assistant-window.hidden { display: none; }
+    .assistant-header {
+      background: linear-gradient(90deg,#0d6efd,#6610f2);
+      color: #fff;
+      padding: 10px 12px;
+      font-weight: 600;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    .assistant-messages {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+      background: #f7f7fb;
+    }
+    .assistant-input-area {
+      display:flex;
+      gap:8px;
+      padding:10px;
+      border-top:1px solid #eee;
+    }
+    .assistant-input-area input {
+      flex: 1;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+      padding: 8px 10px;
+    }
+    .assistant-message { padding:8px 10px; border-radius:10px; margin-bottom:8px; max-width:85%; }
+    .assistant-message.assistant { background:#0d6efd; color:#fff; align-self:flex-start; }
+    .assistant-message.user { background:#e9ecef; align-self:flex-end; color:#333; }
+
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">🛍 My E-Shop</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link active" href="shop.html">Shop</a></li>
+          <li class="nav-item"><a class="nav-link" href="cart.html">Cart</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <header class="py-4 text-center bg-light border-bottom">
+    <div class="container">
+      <h2 class="fw-bold">Welcome to My E-Shop</h2>
+      <p class="text-muted">Browse our amazing collection and grab what you love!</p>
+    </div>
+  </header>
+
+  <!-- SEARCH + SORT BAR -->
+  <section class="container mt-4">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-6">
+        <input type="text" id="productSearch" class="form-control" placeholder="Search for products...">
+      </div>
+      <div class="col-md-3 ms-auto">
+        <select id="sortProducts" class="form-select">
+          <option value="default">Sort by</option>
+          <option value="priceLowHigh">Price: Low → High</option>
+          <option value="priceHighLow">Price: High → Low</option>
+          <option value="nameAZ">Name: A → Z</option>
+          <option value="nameZA">Name: Z → A</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHOP PRODUCTS -->
+  <main class="container my-5">
+    <div class="row" id="shopContainer">
+      <!-- Products will load dynamically from shop.js -->
+    </div>
+  </main>
+
+
+  <!-- AI Assistant button & window -->
+  <button id="assistant-btn" title="Ask the assistant">💬</button>
+
+  <div id="assistant-window" class="assistant-window hidden" role="dialog" aria-label="AI Assistant">
+    <div class="assistant-header">
+      <div>AI Assistant</div>
+      <div style="font-size:18px;cursor:pointer" id="assistant-close" title="Close">✕</div>
+    </div>
+
+    <div id="assistant-messages" class="assistant-messages" aria-live="polite"></div>
+
+    <div class="assistant-input-area">
+      <input id="assistant-input" type="text" placeholder="Ask me about products, orders, shipping..." aria-label="Assistant input">
+      <button id="assistant-mic" class="btn btn-outline-secondary" title="Speak">🎤</button>
+      <button id="assistant-send" class="btn btn-primary" title="Send">Send</button>
+    </div>
+  </div>
+
+
+  <!-- FOOTER -->
+  <footer class="bg-dark text-white text-center py-3">
+    <div class="container">
+      <small>&copy; 2025 My E-Shop — All rights reserved.</small>
+    </div>
+  </footer>
+
+  <!-- SCRIPTS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/shop.js"></script>
+  <script src="assets/js/ai-assistant.js"></script>
+   <script src="assets/js/main.js"></script>
+</body>
+</html>

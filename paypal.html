@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PayPal Payment</title>
+  
+  <link rel="shortcut icon" href="assets/images/fa8c0181-3445-4850-b61c-3ce9a38477ae.png" type="image/x-icon">
+  <script src="https://www.paypal.com/sdk/js?client-id=YOUR_CLIENT_ID&currency=USD"></script>
+</head>
+<body>
+  <h2 class="text-center">Complete Payment via PayPal</h2>
+  <div id="paypal-button-container" style="max-width:400px;margin:auto;"></div>
+
+  <script>
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+    let total = 0;
+    cart.forEach(item => total += item.price * item.quantity);
+
+    paypal.Buttons({
+      createOrder: function(data, actions) {
+        return actions.order.create({
+          purchase_units: [{ amount: { value: total.toFixed(2) } }]
+        });
+      },
+      onApprove: function(data, actions) {
+        return actions.order.capture().then(function(details) {
+          alert('Payment completed by ' + details.payer.name.given_name);
+          localStorage.removeItem("cart");
+          window.location.href = "index.html";
+        });
+      }
+    }).render('#paypal-button-container');
+  </script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin Dashboard — My E-Shop</title>
+  
+  <link rel="shortcut icon" href="assets/images/fa8c0181-3445-4850-b61c-3ce9a38477ae.png" type="image/x-icon">
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">🛍 My E-Shop</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="shop.html">Shop</a></li>
+          <li class="nav-item"><a class="nav-link" href="cart.html">Cart</a></li>
+          <li class="nav-item"><a class="nav-link" href="profile.html">Profile</a></li>
+          <li class="nav-item"><a class="nav-link active" href="admin.html">Admin</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- DASHBOARD CONTENT -->
+  <main class="container my-5">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold">Admin Dashboard</h2>
+      <p class="text-muted">Manage all registered users</p>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover table-bordered align-middle">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Password</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="usersTableBody">
+          <!-- Populated by JS -->
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- <script src="assets/js/admin.js"></script> -->
+  
+  <script>
+    const usersTableBody = document.getElementById("usersTableBody");
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    function loadUsers() {
+      usersTableBody.innerHTML = "";
+      users.forEach((user, index) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${user.name}</td>
+          <td>${user.email}</td>
+          <td>${user.password}</td>
+          <td>
+            <button class="btn btn-warning btn-sm me-2" onclick="resetPassword('${user.email}')">
+              <i class="bi bi-key"></i> Reset Password
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="deleteUser('${user.email}')">
+              <i class="bi bi-trash"></i> Delete
+            </button>
+          </td>
+        `;
+        usersTableBody.appendChild(row);
+      });
+    }
+
+    function deleteUser(email) {
+      if (confirm("Are you sure you want to delete this user?")) {
+        users = users.filter(user => user.email !== email);
+        localStorage.setItem("users", JSON.stringify(users));
+        loadUsers();
+        alert("User deleted successfully.");
+      }
+    }
+
+    function resetPassword(email) {
+      const newPass = prompt("Enter a new password for this user:");
+      if (newPass && newPass.length >= 6) {
+        users = users.map(user => {
+          if (user.email === email) {
+            return { ...user, password: newPass };
+          }
+          return user;
+        });
+        localStorage.setItem("users", JSON.stringify(users));
+        loadUsers();
+        alert("Password reset successfully.");
+      } else {
+        alert("Password must be at least 6 characters.");
+      }
+    }
+
+    // Restrict access to admin only
+    const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
+    if (!loggedInUser || loggedInUser.role !== "admin") {
+      alert("Access Denied: Admins Only.");
+      window.location.href = "index.html";
+    } else {
+      loadUsers();
+    }
+  </script>
+</body>
+</html> 

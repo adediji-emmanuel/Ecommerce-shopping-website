@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Blog — My E-Shop</title>
+
+  <link rel="shortcut icon" href="assets/images/fa8c0181-3445-4850-b61c-3ce9a38477ae.png" type="image/x-icon">
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">🛍 My E-Shop</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="shop.html">Shop</a></li>
+          <li class="nav-item"><a class="nav-link" href="cart.html">Cart</a></li>
+          <li class="nav-item"><a class="nav-link" href="profile.html">Profile</a></li>
+          <li class="nav-item"><a class="nav-link" href="admin.html">Admin</a></li>
+          <li class="nav-item"><a class="nav-link active" href="blog.html">Blog</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- BLOG SECTION -->
+  <main class="container my-5">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold">Community Blog</h2>
+      <p class="text-muted">Share your thoughts, read others, and engage with the community</p>
+    </div>
+
+    <!-- BLOG POST FORM -->
+    <div class="card p-3 mb-4 shadow">
+      <h5 class="fw-bold mb-3">Create a Post</h5>
+      <form id="blogForm">
+        <div class="mb-3">
+          <input type="text" id="postTitle" class="form-control" placeholder="Post Title" required>
+        </div>
+        <div class="mb-3">
+          <textarea id="postContent" class="form-control" placeholder="Write your post..." rows="4" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="bi bi-plus-circle"></i> Publish Post
+        </button>
+      </form>
+    </div>
+
+    <!-- BLOG POSTS DISPLAY -->
+    <div id="postsContainer" class="row g-4">
+      <!-- Posts will be dynamically added here -->
+    </div>
+  </main>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    const blogForm = document.getElementById("blogForm");
+    const postsContainer = document.getElementById("postsContainer");
+
+    let posts = JSON.parse(localStorage.getItem("blogPosts")) || [];
+
+    function renderPosts() {
+      postsContainer.innerHTML = "";
+      if (posts.length === 0) {
+        postsContainer.innerHTML = `<p class="text-center text-muted">No posts yet. Be the first to write one!</p>`;
+        return;
+      }
+
+      posts.forEach((post, index) => {
+        const postCard = document.createElement("div");
+        postCard.classList.add("col-md-6");
+
+        postCard.innerHTML = `
+          <div class="card h-100 shadow">
+            <div class="card-body">
+              <h5 class="card-title">${post.title}</h5>
+              <p class="card-text">${post.content}</p>
+              <small class="text-muted d-block mb-2">Posted by: ${post.author} on ${post.date}</small>
+              <button class="btn btn-outline-primary btn-sm me-2" onclick="likePost(${index})">
+                <i class="bi bi-hand-thumbs-up"></i> Like (${post.likes})
+              </button>
+              <button class="btn btn-outline-danger btn-sm" onclick="deletePost(${index})">
+                <i class="bi bi-trash"></i> Delete
+              </button>
+            </div>
+          </div>
+        `;
+        postsContainer.appendChild(postCard);
+      });
+    }
+
+    function savePosts() {
+      localStorage.setItem("blogPosts", JSON.stringify(posts));
+    }
+
+    blogForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
+      if (!loggedInUser) {
+        alert("You must be logged in to create a post.");
+        return;
+      }
+
+      const title = document.getElementById("postTitle").value.trim();
+      const content = document.getElementById("postContent").value.trim();
+
+      if (title && content) {
+        posts.unshift({
+          title,
+          content,
+          author: loggedInUser.name,
+          date: new Date().toLocaleString(),
+          likes: 0
+        });
+
+        savePosts();
+        renderPosts();
+        blogForm.reset();
+      }
+    });
+
+    function likePost(index) {
+      posts[index].likes++;
+      savePosts();
+      renderPosts();
+    }
+
+    function deletePost(index) {
+      if (confirm("Are you sure you want to delete this post?")) {
+        posts.splice(index, 1);
+        savePosts();
+        renderPosts();
+      }
+    }
+
+    renderPosts();
+  </script>
+</body>
+</html>
